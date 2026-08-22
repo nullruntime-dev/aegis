@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+.pnp.*
+.pnpm-debug.log*
+
+# Build output
+dist/
+src-tauri/target/
+src-tauri/gen/
+
+# Electron leftovers (no longer used at runtime)
+dist-electron/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Tauri dev artifacts
+src-tauri/WixTools/

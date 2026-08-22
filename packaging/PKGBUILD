@@ -1,0 +1,45 @@
+# Maintainer: aegis <aegis@aegis>
+# This PKGBUILD builds aegis from source using Tauri 2 + pnpm.
+
+pkgname=aegis-ssh
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="A zero-knowledge SSH session manager with AI assistant"
+arch=('x86_64' 'aarch64')
+url="https://github.com/aegis/ssh-manager"
+license=('MIT')
+depends=('webkit2gtk-4.1' 'gtk3' 'libayatana-appindicator' 'librsvg' 'libsoup3')
+makedepends=('rust' 'pnpm' 'nodejs' 'pkgconf' 'gcc' 'git')
+optdepends=('ollama: local LLM inference for the AI assistant')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha256sums=('SKIP')  # Replace with actual hash for release builds
+
+build() {
+    cd "$srcdir/$pkgname-$pkgver"
+
+    # Install JS dependencies (frozen lockfile for reproducibility)
+    pnpm install --frozen-lockfile
+
+    # Build the Tauri app in release mode. This compiles the Rust backend
+    # and bundles the React frontend into a single binary.
+    pnpm tauri build
+}
+
+package() {
+    cd "$srcdir/$pkgname-$pkgver"
+
+    # The Tauri build outputs the binary at:
+    #   src-tauri/target/release/aegis
+    install -Dm755 "src-tauri/target/release/aegis" "$pkgdir/usr/bin/aegis"
+
+    # Desktop entry
+    install -Dm644 "$srcdir/aegis.desktop" "$pkgdir/usr/share/applications/aegis.desktop"
+
+    # Icons (all sizes from the Tauri icon set)
+    for size in 32 128 256 512; do
+        install -Dm644 "src-tauri/icons/${size}x${size}.png" \
+            "$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps/aegis.png"
+    done
+    install -Dm644 "src-tauri/icons/icon.png" \
+        "$pkgdir/usr/share/icons/hicolor/scalable/apps/aegis.png"
+}

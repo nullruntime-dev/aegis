@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=aegis
+Comment=A zero-knowledge SSH session manager with AI assistant
+Exec=aegis
+Terminal=false
+Type=Application
+Categories=Network;System;Utility;
+Icon=aegis
+StartupNotify=true
+StartupWMClass=aegis
