@@ -31,7 +31,11 @@ fn normalize_base_url(url: &str) -> String {
 
 pub async fn list_models() -> Result<Vec<crate::OllamaModel>, String> {
     let s = store::get_ollama_settings_sync()?;
-    let url = format!("{}/api/tags", normalize_base_url(&s.base_url));
+    list_models_for_url(&s.base_url).await
+}
+
+pub async fn list_models_for_url(base_url: &str) -> Result<Vec<crate::OllamaModel>, String> {
+    let url = format!("{}/api/tags", normalize_base_url(base_url));
     let client = reqwest::Client::builder()
         .timeout(std::time::Duration::from_secs(5))
         .build()

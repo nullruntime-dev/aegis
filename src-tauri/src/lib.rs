@@ -248,6 +248,12 @@ async fn ollama_list_models() -> Result<Vec<OllamaModel>, String> {
 }
 
 #[tauri::command]
+async fn ollama_list_models_for_url(base_url: String) -> Result<Vec<OllamaModel>, String> {
+    auth::require_unlocked()?;
+    ollama::list_models_for_url(&base_url).await
+}
+
+#[tauri::command]
 async fn ollama_chat(
     app: tauri::AppHandle,
     payload: OllamaChatPayload,
@@ -457,6 +463,7 @@ pub fn run() {
             ollama_settings_get,
             ollama_settings_set,
             ollama_list_models,
+            ollama_list_models_for_url,
             ollama_chat,
             ollama_abort,
         ])

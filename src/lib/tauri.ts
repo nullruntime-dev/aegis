@@ -139,6 +139,9 @@ export async function ollamaSettingsSet(partial: Partial<OllamaSettings>): Promi
 export async function ollamaListModels(): Promise<OllamaModel[]> {
   return invoke<OllamaModel[]>("ollama_list_models");
 }
+export async function ollamaListModelsForUrl(baseUrl: string): Promise<OllamaModel[]> {
+  return invoke<OllamaModel[]>("ollama_list_models_for_url", { baseUrl });
+}
 export async function ollamaChat(payload: {
   requestId: string;
   model?: string;

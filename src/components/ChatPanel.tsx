@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ollamaAbort, ollamaChat, ollamaListModels, ollamaSettingsGet, ollamaSettingsSet } from "@/lib/tauri";
+import { ollamaAbort, ollamaChat, ollamaListModels, ollamaListModelsForUrl, ollamaSettingsGet, ollamaSettingsSet } from "@/lib/tauri";
 import { useSessionsStore, useVaultStore, toast } from "@/stores";
 import { subscribeOllamaChunks } from "@/hooks/useBackendEvents";
 import { getScrollback } from "@/lib/markdown";
@@ -110,10 +110,13 @@ export function ChatPanel() {
     }
   }
 
-  async function refreshModels() {
-    setStatus({ text: "Loading models…", type: "" });
+  async function refreshModels(overrideUrl?: string) {
+    const url = overrideUrl ?? sBaseUrl;
+    setStatus({ text: `Connecting to ${url}…`, type: "" });
     try {
-      const list = await ollamaListModels();
+      const list = overrideUrl
+        ? await ollamaListModelsForUrl(url)
+        : await ollamaListModels();
       setModels(list);
       if (list.length === 0) {
         setStatus({ text: "No models found. Run: ollama pull llama3.2", type: "error" });
@@ -220,6 +223,7 @@ export function ChatPanel() {
       useVaultStore.getState().setOllama(updated);
       setStatus({ text: "Saved. You can chat now.", type: "success" });
       setSettingsOpen(false);
+      void refreshModels().catch(() => {});
     } catch (err) {
       setStatus({ text: String(err), type: "error" });
     }
@@ -342,7 +346,7 @@ export function ChatPanel() {
                 )}
               </select>
               <button
-                onClick={() => void refreshModels()}
+                onClick={() => void refreshModels(sBaseUrl)}
                 title="Refresh model list"
                 className="w-[34px] flex items-center justify-center rounded border border-border text-muted-foreground hover:text-foreground hover:bg-secondary transition"
               >
