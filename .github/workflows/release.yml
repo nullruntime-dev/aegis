@@ -64,9 +64,6 @@ jobs:
 
       - name: Build Tauri bundle
         run: pnpm tauri build --bundles ${{ matrix.bundles }}
-        env:
-          # Windows NSIS bundler downloads the WebView2 runtime
-          # automatically during bundling.
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
