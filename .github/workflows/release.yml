@@ -90,4 +90,5 @@ jobs:
           files=$(find bundles -type f \( -name '*.deb' -o -name '*.AppImage' -o -name '*.exe' \) | sort)
           echo "Uploading:"
           echo "$files"
-          gh release create "${GITHUB_REF_NAME}" --generate-notes $files
+          gh release create "${GITHUB_REF_NAME}" --generate-notes $files || \
+          gh release upload "${GITHUB_REF_NAME}" $files --clobber
